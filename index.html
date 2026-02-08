@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Be My Valentine 💘</title>
+  <style>
+    :root{
+      --bg1:#0b0b12;
+      --bg2:#140a16;
+      --card:#ffffff10;
+      --card2:#ffffff14;
+      --text:#fff;
+      --muted:#ffffffb0;
+      --yes:#ff2e6a;
+      --no:#2a2f45;
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --radius: 22px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 20%, #3a1230 0%, transparent 55%),
+        radial-gradient(1200px 800px at 80% 30%, #0e2a4f 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    /* Pages */
+    .page{
+      position:fixed;
+      inset:0;
+      display:grid;
+      place-items:center;
+      padding:18px;
+    }
+    .hidden{display:none}
+
+    /* Main card */
+    .card{
+      width:min(560px, 100%);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .title{
+      font-size: clamp(26px, 6vw, 40px);
+      font-weight: 800;
+      letter-spacing: .2px;
+      margin: 0 0 10px;
+      text-align:center;
+    }
+
+    .subtitle{
+      margin:0 0 18px;
+      text-align:center;
+      color:var(--muted);
+      font-size: clamp(14px, 3.7vw, 16px);
+      line-height:1.45;
+    }
+
+    .btnRow{
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-top: 10px;
+      position:relative;
+      min-height: 64px;
+    }
+
+    button{
+      border:0;
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-weight: 800;
+      font-size: 16px;
+      cursor:pointer;
+      transition: transform .12s ease, filter .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      min-width: 150px;
+    }
+    button:active{transform: scale(.98)}
+
+    .yes{
+      background: linear-gradient(180deg, #ff3b75, #ff1f62);
+      color:white;
+      box-shadow: 0 14px 30px rgba(255,46,106,.28);
+    }
+    .no{
+      background: linear-gradient(180deg, #3b415c, #2a2f45);
+      color:#fff;
+      box-shadow: 0 14px 30px rgba(0,0,0,.25);
+      position:relative;
+    }
+
+    .hint{
+      text-align:center;
+      margin-top: 14px;
+      font-size: 13px;
+      color: rgba(255,255,255,.75);
+    }
+
+    .toast{
+      position:absolute;
+      left:50%;
+      transform: translateX(-50%);
+      bottom: 18px;
+      background: rgba(0,0,0,.45);
+      border: 1px solid rgba(255,255,255,.12);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      color: rgba(255,255,255,.9);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 25px rgba(0,0,0,.35);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .25s ease;
+    }
+    .toast.show{opacity:1}
+
+    /* Floating heart balloons */
+    .floatLayer{position:fixed; inset:0; pointer-events:none;}
+
+    .balloon{
+      position:absolute;
+      width: 22px;
+      height: 22px;
+      transform: rotate(45deg);
+      opacity:.9;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.35));
+      animation: drift 12s linear infinite;
+    }
+    .balloon::before,
+    .balloon::after{
+      content:"";
+      position:absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: inherit;
+    }
+    .balloon::before{left:-11px; top:0}
+    .balloon::after{left:0; top:-11px}
+
+    .string{
+      position:absolute;
+      width:2px;
+      height: 34px;
+      background: rgba(255,255,255,.25);
+      left: 50%;
+      top: 22px;
+      transform: translateX(-50%) rotate(-8deg);
+      border-radius: 2px;
+    }
+
+    @keyframes drift{
+      0%{ transform: translateY(0) rotate(45deg) scale(1); }
+      100%{ transform: translateY(-120vh) rotate(45deg) scale(1.05); }
+    }
+
+    /* Roses page */
+    .roses{
+      position:fixed;
+      inset:0;
+      background:
+        radial-gradient(900px 700px at 15% 20%, rgba(255,46,106,.22), transparent 55%),
+        radial-gradient(900px 700px at 80% 40%, rgba(255,150,190,.14), transparent 55%),
+        linear-gradient(180deg, #080810, #140714);
+      overflow:hidden;
+    }
+
+    .petal{
+      position:absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 4px 14px 14px 14px;
+      transform: rotate(18deg);
+      opacity:.9;
+      filter: drop-shadow(0 10px 18px rgba(0,0,0,.35));
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall{
+      0%{ transform: translateY(-20vh) rotate(0deg) scale(1); opacity:0; }
+      10%{ opacity:1; }
+      100%{ transform: translateY(120vh) rotate(320deg) scale(1.05); opacity:0; }
+    }
+
+    .promiseWrap{
+      width:min(900px, 100%);
+      display:grid;
+      gap:14px;
+    }
+
+    .promiseTitle{
+      text-align:center;
+      font-size: clamp(22px, 6vw, 36px);
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px){
+      .grid{grid-template-columns: 1fr 1fr}
+    }
+
+    .flash{
+      border-radius: 24px;
+      padding: 18px 18px;
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.06));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      position:relative;
+      overflow:hidden;
+      min-height: 140px;
+    }
+
+    .flash::after{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background: radial-gradient(500px 240px at 20% 20%, rgba(255,46,106,.25), transparent 60%);
+      pointer-events:none;
+    }
+
+    .flash h3{
+      margin:0 0 10px;
+      font-size: 18px;
+      letter-spacing:.2px;
+    }
+
+    .flash p{
+      margin:0;
+      color: rgba(255,255,255,.88);
+      line-height:1.55;
+      font-size: 15px;
+    }
+
+    .back{
+      display:flex;
+      justify-content:center;
+      margin-top: 6px;
+    }
+
+    .linkBtn{
+      background: transparent;
+      border: 1px solid rgba(255,255,255,.18);
+      color: rgba(255,255,255,.92);
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-weight: 800;
+      cursor:pointer;
+    }
+
+    /* Reduce motion accessibility */
+    @media (prefers-reduced-motion: reduce){
+      .balloon, .petal{animation:none !important}
+      button{transition:none}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating heart balloons layer -->
+  <div class="floatLayer" id="floatLayer" aria-hidden="true"></div>
+
+  <!-- PAGE 1 -->
+  <section class="page" id="page1">
+    <div class="card">
+      <h1 class="title">Will you be my Valentine? 💘</h1>
+      <p class="subtitle">Just one click… and I’ll be the happiest person today 🥺❤️</p>
+
+      <div class="btnRow" id="btnRow">
+        <button class="yes" id="yesBtn">Yes 💖</button>
+        <button class="no" id="noBtn">No 🙈</button>
+      </div>
+
+      <div class="hint">(Tip: the “No” button is shy 😄)</div>
+
+      <div class="toast" id="toast">Hehe… nice try 😌</div>
+    </div>
+  </section>
+
+  <!-- PAGE 2 -->
+  <section class="page hidden" id="page2">
+    <div class="roses" id="roses" aria-hidden="true"></div>
+
+    <div class="promiseWrap">
+      <h2 class="promiseTitle">Promise Day 💞</h2>
+
+      <div class="grid">
+        <div class="flash">
+          <h3>🤞 My Promise</h3>
+          <p>
+            I always there for you. I never give up on you.
+            You are love of my life, my baccha ❤️
+          </p>
+        </div>
+
+        <div class="flash">
+          <h3>💘 From My Heart</h3>
+          <p>
+            I love you. I am here for you.
+            I accept you every day, every moment — choosing you in a heartbeat.
+            Mera baccha, mera chotu ❤️
+          </p>
+        </div>
+      </div>
+
+      <div class="back">
+        <button class="linkBtn" id="backBtn">← Back</button>
+      </div>
+    </div>
+  </section>
+
+<script>
+  // --------- Config (EDIT THIS) ---------
+  const MEET_PLACE = "(Hotel Name)";
+  const MEET_TIME  = "(Time)";
+
+  // --------- Helpers ---------
+  const page1 = document.getElementById('page1');
+  const page2 = document.getElementById('page2');
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.getElementById('yesBtn');
+  const btnRow = document.getElementById('btnRow');
+  const toast = document.getElementById('toast');
+  const floatLayer = document.getElementById('floatLayer');
+  const roses = document.getElementById('roses');
+
+  let toastTimer = null;
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> toast.classList.remove('show'), 900);
+  }
+
+  function clamp(n, min, max){
+    return Math.max(min, Math.min(max, n));
+  }
+
+  // --------- No button: run away ---------
+  function moveNoButton(){
+    // Keep it within the card bounds
+    const card = btnRow;
+    const rect = card.getBoundingClientRect();
+
+    const padding = 6;
+    const btnRect = noBtn.getBoundingClientRect();
+
+    const maxX = rect.width - btnRect.width - padding;
+    const maxY = rect.height - btnRect.height - padding;
+
+    const x = Math.random() * maxX;
+    const y = Math.random() * maxY;
+
+    noBtn.style.position = 'absolute';
+    noBtn.style.left = clamp(x, padding, maxX) + 'px';
+    noBtn.style.top  = clamp(y, padding, maxY) + 'px';
+
+    showToast("Nope 😌");
+  }
+
+  // Make it dodge on hover (desktop) and touch (mobile)
+  noBtn.addEventListener('mouseenter', moveNoButton);
+  noBtn.addEventListener('pointerdown', (e)=>{
+    // prevent accidental click
+    e.preventDefault();
+    moveNoButton();
+  });
+
+  // If they somehow click No
+  noBtn.addEventListener('click', (e)=>{
+    e.preventDefault();
+    moveNoButton();
+  });
+
+  // --------- Yes button ---------
+  yesBtn.addEventListener('click', ()=>{
+    // Replace card content with the cute message for a moment
+    const card = page1.querySelector('.card');
+    card.innerHTML = `
+      <h1 class="title">I knew you will say YES 💖</h1>
+      <p class="subtitle">
+        We will meet you today at <b>${MEET_PLACE}</b> at <b>${MEET_TIME}</b> ❤️
+      </p>
+      <div class="btnRow" style="margin-top:14px">
+        <button class="yes" id="nextBtn">Open Surprise 🌹</button>
+      </div>
+      <div class="hint">(Tap it 😄)</div>
+    `;
+
+    card.querySelector('#nextBtn').addEventListener('click', ()=>{
+      page1.classList.add('hidden');
+      page2.classList.remove('hidden');
+      startRoses();
+    });
+  });
+
+  // --------- Back ---------
+  document.getElementById('backBtn').addEventListener('click', ()=>{
+    // reload to reset all states
+    location.reload();
+  });
+
+  // --------- Heart balloons generator ---------
+  const balloonColors = [
+    'linear-gradient(180deg, #ff3b75, #ff1f62)',
+    'linear-gradient(180deg, #ff5aa2, #ff2e6a)',
+    'linear-gradient(180deg, #ff6b6b, #ff2e6a)',
+    'linear-gradient(180deg, #ff4d88, #ff2a6a)'
+  ];
+
+  function spawnBalloon(){
+    const b = document.createElement('div');
+    b.className = 'balloon';
+    b.style.background = balloonColors[Math.floor(Math.random()*balloonColors.length)];
+
+    const size = 14 + Math.random()*18;
+    b.style.width = size + 'px';
+    b.style.height = size + 'px';
+
+    const left = Math.random() * 100;
+    b.style.left = left + 'vw';
+    b.style.bottom = (-10 - Math.random()*20) + 'vh';
+
+    const dur = 9 + Math.random()*10;
+    b.style.animationDuration = dur + 's';
+
+    const delay = Math.random()*1.5;
+    b.style.animationDelay = delay + 's';
+
+    // string
+    const s = document.createElement('div');
+    s.className = 'string';
+    s.style.height = (20 + Math.random()*30) + 'px';
+    b.appendChild(s);
+
+    floatLayer.appendChild(b);
+
+    // cleanup
+    setTimeout(()=> b.remove(), (dur + delay + 1) * 1000);
+  }
+
+  // spawn a bunch initially
+  for(let i=0;i<18;i++) setTimeout(spawnBalloon, i*180);
+  // keep spawning
+  setInterval(spawnBalloon, 650);
+
+  // --------- Roses petals ---------
+  let rosesStarted = false;
+  function startRoses(){
+    if(rosesStarted) return;
+    rosesStarted = true;
+
+    const petalColors = [
+      'linear-gradient(180deg, #ff2e6a, #b80f3c)',
+      'linear-gradient(180deg, #ff5aa2, #d81653)',
+      'linear-gradient(180deg, #ff3b75, #c01242)',
+      'linear-gradient(180deg, #ff8fb8, #ff2e6a)'
+    ];
+
+    function spawnPetal(){
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.style.background = petalColors[Math.floor(Math.random()*petalColors.length)];
+
+      const size = 10 + Math.random()*18;
+      p.style.width = size + 'px';
+      p.style.height = (size * (0.85 + Math.random()*0.6)) + 'px';
+
+      p.style.left = (Math.random()*100) + 'vw';
+
+      const dur = 6 + Math.random()*8;
+      p.style.animationDuration = dur + 's';
+      p.style.animationDelay = (Math.random()*1.2) + 's';
+
+      roses.appendChild(p);
+      setTimeout(()=> p.remove(), (dur + 2) * 1000);
+    }
+
+    for(let i=0;i<50;i++) setTimeout(spawnPetal, i*80);
+    setInterval(spawnPetal, 120);
+  }
+</script>
+</body>
+</html>
